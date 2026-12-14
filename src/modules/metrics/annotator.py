@@ -139,11 +139,10 @@ class MetricAnnotator:
         panel_w = min(px(300), frame_w - 2 * margin_x)
 
         padding = px(12)
-        header_h = px(30)
         row_h = px(72)
         row_gap = px(5)
 
-        panel_h = 2 * padding + header_h + px(8) + len(recent_shots) * row_h + (len(recent_shots) - 1) * row_gap
+        panel_h = 2 * padding + len(recent_shots) * row_h + (len(recent_shots) - 1) * row_gap
 
         panel_h = min(panel_h, frame_h - 2 * margin_y)
 
@@ -159,7 +158,7 @@ class MetricAnnotator:
         cv2.addWeighted(overlay, 0.88, roi, 0.12, 0, dst=roi)
 
         # shot rows
-        row_start_y = px(8)
+        row_start_y = panel_y + padding
 
         for index, (shot_frame_id, hit_context) in enumerate(recent_shots):
             row_y = row_start_y + index * (row_h + row_gap)
