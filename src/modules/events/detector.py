@@ -15,14 +15,13 @@ class EventDetector:
         "speed", "accel", "angle", "delta_angle",
     ]
 
-    def __init__(self, fps, version, filter_consecutive_hits):
+    def __init__(self, fps, version):
         self.model = load_model(f'src/models/bilstm_event_classifier_small_v{version}.keras')
         self.scaler = joblib.load(f'src/models/feature_scaler_small_v{version}.pkl')
         self.predictions_cache = None
         self.DUPLICATE_HIT_WINDOW = fps // 3
         self.version = version
         self.fps = fps
-        self.filter_consecutive_hits = filter_consecutive_hits
 
     def process(self, _frames, frame_id, context):
         if self.predictions_cache is None:
@@ -141,7 +140,7 @@ class EventDetector:
             accepted[best_idx] = True
             i = j + 1
 
-        if target_class != 1 or self.filter_consecutive_hits: return accepted
+        if target_class != 1: return accepted
 
         # filter duplicate hits
         hit_indices = np.where(accepted)[0]

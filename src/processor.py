@@ -61,7 +61,7 @@ class VideoProcessor:
             self.passes = [
                 (BallDetector(self, self.fps),),
                 (BallKinematics(self, self.fps),),
-                (EventDetector(self.fps, version=self.event_detector_version, filter_consecutive_hits=False),)
+                (EventDetector(self.fps, version=self.event_detector_version),)
             ]
             return
 
@@ -77,7 +77,7 @@ class VideoProcessor:
                 BallKinematics(self, self.fps),
             ),
             (
-                EventDetector(self.fps, version=self.event_detector_version, filter_consecutive_hits=self.filter_consecutive_hits),
+                EventDetector(self.fps, version=self.event_detector_version),
             ),
             (
                 # shot classification & peak/speed estimation
