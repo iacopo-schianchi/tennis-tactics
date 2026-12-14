@@ -76,7 +76,7 @@ class VideoProcessor:
                 BallKinematics(self, self.fps),
             ),
             (
-                EventDetector(self.fps),
+                EventDetector(self.fps, version=self.event_detector_version),
             ),
             (
                 # shot classification & peak/speed estimation
