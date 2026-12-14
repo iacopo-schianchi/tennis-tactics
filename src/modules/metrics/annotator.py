@@ -6,7 +6,7 @@ class MetricAnnotator:
     HIT_EVENT_QUEUE = 2
     SEARCH_FRAME_PAD = 5
 
-    PANEL_BG = (24, 32, 27)
+    PANEL_BG = (32, 37, 24)
     TEXT_COLOR = (240, 244, 248)
     MUTED_COLOR = (155, 170, 180)
     DIVIDER_COLOR = (65, 76, 73)
@@ -136,7 +136,7 @@ class MetricAnnotator:
 
         panel_x = margin_x
         panel_y = margin_y
-        panel_w = min(px(400), frame_w - 2 * margin_x)
+        panel_w = min(px(300), frame_w - 2 * margin_x)
 
         padding = px(12)
         header_h = px(30)
@@ -158,22 +158,8 @@ class MetricAnnotator:
         roi = frame[y1:y2 + 1, x1:x2 + 1]
         cv2.addWeighted(overlay, 0.88, roi, 0.12, 0, dst=roi)
 
-        # header
-        header_baseline = panel_y + padding + px(18)
-
-        self._draw_text(frame, "RECENT SHOTS", (panel_x + padding, header_baseline), self.TEXT_COLOR, scale=font(0.55), thickness=thickness(2))
-
-        # header label
-        badge_text = "LAST 2"
-        badge_size = cv2.getTextSize(badge_text, self.FONT, font(0.38), thickness(1))[0]
-
-        self._draw_text( frame, badge_text, (panel_x + panel_w - padding - badge_size[0], header_baseline), self.MUTED_COLOR, scale=font(0.38))
-
-        divider_y = panel_y + padding + header_h
-        cv2.line(frame, (panel_x + padding, divider_y), (panel_x + panel_w - padding, divider_y), self.DIVIDER_COLOR, thickness(1), cv2.LINE_AA)
-
         # shot rows
-        row_start_y = divider_y + px(8)
+        row_start_y = px(8)
 
         for index, (shot_frame_id, hit_context) in enumerate(recent_shots):
             row_y = row_start_y + index * (row_h + row_gap)
@@ -199,7 +185,7 @@ class MetricAnnotator:
 
             speed_text = f"{round(speed)} km/h" if speed is not None else "-- km/h"
 
-            height_text = f"{peak:.1f} m" if peak is not None else "--"
+            height_text = f"{peak:.1f} m" if peak is not None else "-- m"
 
             left_x = panel_x + padding
             right_x = panel_x + panel_w - padding
@@ -208,12 +194,10 @@ class MetricAnnotator:
             # player identity marker and name
             cv2.circle(frame, (left_x + px(4), row_y + px(12)), px(4), player_color, -1, cv2.LINE_AA)
 
-            name_text = f"{player_name}  |  {role.upper() if role else 'PLAYER'}"
-
-            self._draw_text(frame, name_text, (left_x + px(14), row_y + px(17)), player_color, scale=font(0.45), thickness=thickness(2))
+            self._draw_text(frame, player_name, (left_x + px(14), row_y + px(17)), player_color, scale=font(0.45), thickness=thickness(2))
 
             # stroke label and value
-            self._draw_text(frame, "STROKE", (left_x, row_y + px(39)), self.MUTED_COLOR, scale=font(0.38))
+            self._draw_text(frame, "Stroke", (left_x, row_y + px(39)), self.MUTED_COLOR, scale=font(0.38))
 
             self._draw_text(frame, shot_name, (left_x + px(63), row_y + px(39)), self.TEXT_COLOR, scale=font(0.46), thickness=thickness(1))
 
@@ -223,7 +207,7 @@ class MetricAnnotator:
             self._draw_text(frame, speed_text, (right_x - speed_size[0], row_y + px(39)), speed_color, scale=font(0.47), thickness=thickness(2))
 
             # height label and value
-            self._draw_text(frame, "SHOT HEIGHT", (left_x, row_y + px(61)), self.MUTED_COLOR, scale=font(0.38))
+            self._draw_text(frame, "Shot height", (left_x, row_y + px(61)), self.MUTED_COLOR, scale=font(0.38))
 
             self._draw_text(frame, height_text, (left_x + px(91), row_y + px(61)), self.TEXT_COLOR, scale=font(0.43))
 
