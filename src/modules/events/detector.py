@@ -2,6 +2,7 @@ import numpy as np
 import joblib
 from tensorflow.keras.models import load_model
 from utils.consts import COURT_LENGTH, COURT_WIDTH
+from utils.event_features_v2 import build_features_v2
 
 class EventDetector:
     window_size = 21
@@ -15,6 +16,8 @@ class EventDetector:
         self.scaler = joblib.load(f'src/models/feature_scaler_small_v{version}.pkl')
         self.predictions_cache = None
         self.DUPLICATE_HIT_WINDOW = fps // 3
+        self.version = version
+        self.fps = fps
 
     def process(self, _frames, frame_id, context):
         if self.predictions_cache is None:
@@ -25,16 +28,19 @@ class EventDetector:
     def _run_sequence_inference(self, context):
         n_total = len(context)
 
-        feature_list = []
-        for frame_ctx in context:
-            ball = frame_ctx.get("ball", {})
+        if self.version == 2:
+            X_raw = build_features_v2(context, self.fps)
+        else:
+            feature_list = []
+            for frame_ctx in context:
+                ball = frame_ctx.get("ball", {})
 
-            row = [
-                float(ball.get(feat)) if ball.get(feat) is not None else 0.0 for feat in self.FEATURE_COLS
-            ]
-            feature_list.append(row)
+                row = [
+                    float(ball.get(feat)) if ball.get(feat) is not None else 0.0 for feat in self.FEATURE_COLS
+                ]
+                feature_list.append(row)
 
-        X_raw = np.array(feature_list, dtype=np.float32)
+            X_raw = np.array(feature_list, dtype=np.float32)
 
         X_scaled = self.scaler.transform(X_raw)
         # TODO: try filtering events where |z| for x/y > 4
