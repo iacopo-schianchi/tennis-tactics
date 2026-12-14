@@ -63,8 +63,11 @@ class ShotMetricEstimator:
             return None
 
         ball = self._get_near_ball(frame_id, context)
-        player, _ = self._get_nearest_player(players, ball['x_px'], ball['y_px'])
-        return player['role'] if player else None
+        player, is_far = self._get_nearest_player(players, ball['x_px'], ball['y_px'])
+        if player is None:
+            return None
+
+        return 'far' if is_far else 'near'
 
     # hitter of the last accepted hit, or None if the ball has bounced since
     def _get_previous_hitter(self, frame_id, context):
