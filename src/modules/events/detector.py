@@ -4,6 +4,10 @@ from tensorflow.keras.models import load_model
 from utils.consts import COURT_LENGTH, COURT_WIDTH
 from utils.event_features_v2 import build_features_v2
 
+# percent of margin around court to be considered valid bounce (filter some false positives)
+BOUNCE_Y_PCT_MARGIN = 30
+BOUNCE_X_PCT_MARGIN = 50
+
 class EventDetector:
     window_size = 21
     FEATURE_COLS = [
@@ -11,13 +15,14 @@ class EventDetector:
         "speed", "accel", "angle", "delta_angle",
     ]
 
-    def __init__(self, fps, version):
+    def __init__(self, fps, version, filter_consecutive_hits):
         self.model = load_model(f'src/models/bilstm_event_classifier_small_v{version}.keras')
         self.scaler = joblib.load(f'src/models/feature_scaler_small_v{version}.pkl')
         self.predictions_cache = None
         self.DUPLICATE_HIT_WINDOW = fps // 3
         self.version = version
         self.fps = fps
+        self.filter_consecutive_hits = filter_consecutive_hits
 
     def process(self, _frames, frame_id, context):
         if self.predictions_cache is None:
@@ -106,8 +111,13 @@ class EventDetector:
                     x_pct = float(bx) / COURT_WIDTH * 100
                     y_pct = float(by) / COURT_LENGTH * 100
 
-                    event["bounce_coord_pct"] = (x_pct, y_pct)
-                    event["bounce_coord_m"] = (bx, by)
+                    # filter unreasonable bounces (likely false positives not on ground plane)
+                    in_bounds = -BOUNCE_X_PCT_MARGIN <= x_pct <= 100 + BOUNCE_X_PCT_MARGIN and -BOUNCE_Y_PCT_MARGIN <= y_pct <= 100 + BOUNCE_Y_PCT_MARGIN
+                    if in_bounds:
+                        event["bounce_coord_pct"] = (x_pct, y_pct)
+                        event["bounce_coord_m"] = (bx, by)
+                    else:
+                        event["is_bounce"] = False
 
             self.predictions_cache.append(event)
                 
@@ -131,7 +141,7 @@ class EventDetector:
             accepted[best_idx] = True
             i = j + 1
 
-        if target_class != 1: return accepted
+        if target_class != 1 or self.filter_consecutive_hits: return accepted
 
         # filter duplicate hits
         hit_indices = np.where(accepted)[0]

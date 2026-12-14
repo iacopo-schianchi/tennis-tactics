@@ -24,9 +24,10 @@ STROKE_HEIGHTS = {
 }
 
 class ShotMetricEstimator:
-    def __init__(self, processor, player_map):
+    def __init__(self, processor, player_map, filter_consecutive_hits):
         self.processor = processor
         self.player_map = player_map
+        self.filter_consecutive_hits = filter_consecutive_hits
 
     def process(self, _frames, frame_id, context):
         # shot type, peak, speed
@@ -35,9 +36,15 @@ class ShotMetricEstimator:
 
         frame_event = context[frame_id].get('event', {}) if isinstance(context[frame_id], dict) else {}
         if frame_event.get('is_hit'):
-            shot_type, stroke_height = self._estimate_shot_type(frame_id, context)
-            if shot_type is not None:
-                self._update_last_metrics(frame_id, context, stroke_height)
+            hitter = self._get_hitter(frame_id, context)
+            frame_event['hitter'] = hitter
+
+            if (self.filter_consecutive_hits and hitter is not None and hitter == self._get_previous_hitter(frame_id, context)):
+                frame_event['is_hit'] = False # filter consecutive hits by same plaeyr
+            else:
+                shot_type, stroke_height = self._estimate_shot_type(frame_id, context)
+                if shot_type is not None:
+                    self._update_last_metrics(frame_id, context, stroke_height)
         elif frame_event.get('is_bounce'):
             self._update_last_metrics(frame_id, context, 0)
 
@@ -48,6 +55,26 @@ class ShotMetricEstimator:
             'peak': None,
             'speed': None,
         }
+
+    def _get_hitter(self, frame_id, context):
+        players = self._get_surrounding_players(frame_id, context)
+
+        if players['near'] is None or players['far'] is None:
+            return None
+
+        ball = self._get_near_ball(frame_id, context)
+        player, _ = self._get_nearest_player(players, ball['x_px'], ball['y_px'])
+        return player['role'] if player else None
+
+    # hitter of the last accepted hit, or None if the ball has bounced since
+    def _get_previous_hitter(self, frame_id, context):
+        for i in range(frame_id - 1, -1, -1):
+            event = context[i].get('event') or {}
+            if event.get('is_bounce'):
+                return None
+            if event.get('is_hit'):
+                return event.get('hitter')
+        return None
 
     def _get_surrounding_players(self, frame_id, context):
         players = context[frame_id].get('players') if isinstance(context[frame_id], dict) else None
