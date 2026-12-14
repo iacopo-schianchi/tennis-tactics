@@ -59,6 +59,7 @@ def parse_args():
         default=False,
         help="Process ball only"
     )
+    parser.add_argument("--event-detector-version", default=2, type=int, help="Version of the event detection BiLSTM model to use")
     return parser.parse_args()
 
 if __name__ == "__main__":
@@ -80,5 +81,5 @@ if __name__ == "__main__":
 
     context = None if args.context == 'None' else args.context
 
-    vp = VideoProcessor(far_player, near_player, FPS, broadcast_scoring=args.broadcast_scoring, ball_only=args.ball_only)
+    vp = VideoProcessor(far_player, near_player, FPS, broadcast_scoring=args.broadcast_scoring, ball_only=args.ball_only, event_detector_version=args.event_detector_version)
     vp.process(args.video, context_path=context, start_pass=args.start_pass, persist=args.persist)

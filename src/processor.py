@@ -41,10 +41,11 @@ class VideoProcessor:
     COURT_PADDING_RATIO = 0.15
 
     # ball_only: temporarily only run ball detection algorithm
-    def __init__(self, far_player, near_player, target_fps=30, broadcast_scoring=False, ball_only=False):
+    def __init__(self, far_player, near_player, target_fps=30, broadcast_scoring=False, ball_only=False, event_detector_version=2):
         self.context = []
         self.target_fps = target_fps
         self.broadcast_scoring = broadcast_scoring
+        self.event_detector_version = event_detector_version
 
         self.player_map = {
             'near': near_player,
@@ -59,7 +60,7 @@ class VideoProcessor:
             self.passes = [
                 (BallDetector(self, self.fps),),
                 (BallKinematics(self, self.fps),),
-                (EventDetector(self.fps),)
+                (EventDetector(self.fps, version=self.event_detector_version),)
             ]
             return
 

@@ -10,9 +10,9 @@ class EventDetector:
         "speed", "accel", "angle", "delta_angle",
     ]
 
-    def __init__(self, fps):
-        self.model = load_model('src/models/bilstm_event_classifier_small.keras')
-        self.scaler = joblib.load('src/models/feature_scaler_small.pkl')
+    def __init__(self, fps, version):
+        self.model = load_model(f'src/models/bilstm_event_classifier_small_v{version}.keras')
+        self.scaler = joblib.load(f'src/models/feature_scaler_small_v{version}.pkl')
         self.predictions_cache = None
         self.DUPLICATE_HIT_WINDOW = fps // 3
 
