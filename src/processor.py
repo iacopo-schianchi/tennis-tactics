@@ -80,7 +80,7 @@ class VideoProcessor:
             ),
             (
                 # shot classification & peak/speed estimation
-                ShotMetricEstimator(self),
+                ShotMetricEstimator(self, self.player_map),
             ),
         ]
 

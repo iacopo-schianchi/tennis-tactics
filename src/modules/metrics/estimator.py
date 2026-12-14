@@ -24,8 +24,9 @@ STROKE_HEIGHTS = {
 }
 
 class ShotMetricEstimator:
-    def __init__(self, processor):
+    def __init__(self, processor, player_map):
         self.processor = processor
+        self.player_map = player_map
 
     def process(self, _frames, frame_id, context):
         # shot type, peak, speed
@@ -121,6 +122,19 @@ class ShotMetricEstimator:
 
         if last_event == 'hit' and shot_type in [ShotTypes.FOREHAND, ShotTypes.BACKHAND]:
             shot_type = ShotTypes.FOREHAND_VOLLEY if shot_type == ShotTypes.FOREHAND else ShotTypes.BACKHAND_VOLLEY
+
+        nearest_role = nearest_player['role']
+        handedness = self.player_map.get(nearest_role, {}).get('handedness', 'right')
+
+        if handedness == 'left':
+            if shot_type == ShotTypes.FOREHAND:
+                shot_type = ShotTypes.BACKHAND
+            elif shot_type == ShotTypes.BACKHAND:
+                shot_type = ShotTypes.FOREHAND
+            elif shot_type == ShotTypes.FOREHAND_VOLLEY:
+                shot_type = ShotTypes.BACKHAND_VOLLEY
+            elif shot_type == ShotTypes.BACKHAND_VOLLEY:
+                shot_type = ShotTypes.FOREHAND_VOLLEY
 
         return shot_type, stroke_height
     
