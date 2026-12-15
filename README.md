@@ -3,7 +3,7 @@
 |                                             Outdoor recording                                              |                                         Broadcast footage                                          |
 | :--------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
 | ![Outdoor recording demo](https://github.com/user-attachments/assets/ed6ff1c5-d4a7-4bfc-a153-2ffa375deacf) | ![Broadcast demo](https://github.com/user-attachments/assets/f77834c1-4fc1-4179-bacd-e7557201b541) |
-|                                          [TODO: add outdoor clip]                                          |                                     [TODO: add broadcast clip]                                     |
+|              https://github.com/user-attachments/assets/ae13a491-8512-447b-b346-0cca9affc556               |          https://github.com/user-attachments/assets/5ab64344-023a-474a-b855-546021177623           |
 
 Scoutline is an AI tennis tactical analysis system that processes rally and match footage to generate tactical suggestions for a given player. Using a PostgreSQL database (Supabase) and a multi-agent LLM system, it can find long-term strengths, weaknesses, and opportunities for players and their opponents.
 
