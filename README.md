@@ -103,10 +103,10 @@ Approach:
 
 1. Use TrackNet (a CNN for small ball detection, outputting a heatmap with 3 consecutive frames) to generate the heatmap
 2. Use Hough Transform on the heatmap to fit circles, and get the maximum probability within that mask as the confidence for the given candidate
-3. In a second pass, use dynamic programming ([Viterbi shortest-path search algorithm](https://en.wikipedia.org/wiki/Viterbi_algorithm)) to select the best path through those candidates using detection confidence, proximity between frames, and movement thresholds.
+3. In a second pass, use dynamic programming ([Viterbi-style algorithm](https://en.wikipedia.org/wiki/Viterbi_algorithm)) to select the best path through those candidates using detection confidence, proximity between frames, and movement thresholds.
     1. For each frame, selects the best candidate (or none) to minimize the total cost of detection (confidence) + distance
-    2. For each frame, tracks the minimum total cost to reach it (and backpointers needed to reconstruct it), updating old costs when a newer, shorter path is found
-    3. Filters transitions that are not feasible based on the average velocity of the ball
+    2. For each frame, tracks the minimum total cost to reach it (and backpointers needed to reconstruct it)
+    3. Accounts for missing ball detections by maintaining the last observed ball position while filtering transitions that exceed movement constraints
     4. Select the final path that has the lowest cost at the end
 
 **Challenges & iterations:**
