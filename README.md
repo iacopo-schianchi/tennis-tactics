@@ -115,17 +115,20 @@ _Poor detection on self-recorded footage:_ partly due to the orientation of the 
 
 **4. Event detector**
 
-The goal is to classify frames as no event, hit, or bounce using the tracked ball.
+The goal is to classify frames as no event, hit, or bounce using the tracked ball. The BiLSTM model was trained part of the TrackNet dataset and some manually-annotated data from my own footage.
 
 Approach:
 
 1. Using a custom-trained BiLSTM event classifier model over 21-frame windows with features for x/y position, velocity, and acceleration; speed; acceleration magnitude; angle; delta angle; and is_missing, average the event probabilities
-2. Select the event based on the probabilities, and keep only the event with the highest probability if multiple contiguous frames have the same event.
-3. Filter duplicate hits within a certain window of frames.
+    1. Since fence-mounted clips often have more missing detections than broadcast clips (lower angle results in more player occlusion), the gaps are filled with two-sided polynomial extrapolation, which is meant to preserve the sharp directional changes at hit/bounce events. This pre-processing helped significantly when retraining the BiLSTM model on the combined TrackNet and self-annotated recordings.
+3. Select the event based on the probabilities, and keep only the event with the highest probability if multiple contiguous frames have the same event.
+4. Filter duplicate hits within a certain window of frames.
 
 **Challenges & iterations:**
 
 _Class imbalance:_ Since hit and bounce events are so rare compared to no event, the model initially became biased toward the majority class. This was mitigated by weighing bounce and hits more than no-event, smoothing target labels around the ground truth event frames with a Gaussian distribution, and using a set of 11 ball positioning and kinematics features.
+
+_Sound incorporation:_ The BiLSTM model is only trained on the previously-listed position/movement features, but incorporating audio could further improve accuracy, especially on occluded events. However, more data would need to be collected (or synthetically generated) with background noise, noise from adjacent courts, etc. to ensure it is robust to recordings that are less clean.
 
 **5. Shot metric estimation**
 
